@@ -1,0 +1,6 @@
+export const pageHeaders = {
+  notFound: {
+    title: 'Page not found',
+    intro: 'The page you are looking for does not exist or has been moved.',
+  },
+}

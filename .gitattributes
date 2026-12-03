@@ -1,0 +1,15 @@
+# Keep LF line endings in the repo and working tree on every OS, so `npm run format:check`
+# (Prettier defaults to LF) passes on Windows machines with core.autocrlf=true.
+* text=auto eol=lf
+
+# Binary files: never touch line endings.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.mp4 binary
+*.woff binary
+*.woff2 binary

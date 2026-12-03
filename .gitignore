@@ -1,0 +1,30 @@
+# Dependencies
+node_modules
+
+# Build output
+dist
+dist-ssr
+dist.zip
+
+# Environment variables (keep .env.example as the template)
+*.local
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Raw design files (large originals, PDFs, video). Kept locally and backed up outside the repo;
+# only the web-ready copies in src/assets/ are committed. See PROJECT_CONTEXT.md §4.
+design-source/
+
+# Editor folders
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# OS junk
+Thumbs.db
+.DS_Store

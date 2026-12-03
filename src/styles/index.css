@@ -1,0 +1,158 @@
+/* Self-hosted Montserrat (font-display: swap). Only the weights the UI uses are loaded. */
+@import '@fontsource/montserrat/400.css';
+@import '@fontsource/montserrat/500.css';
+@import '@fontsource/montserrat/600.css';
+@import '@fontsource/montserrat/700.css';
+@import 'tailwindcss';
+
+/* Tailwind scans the whole project for class names. These files only quote forbidden examples
+   (PROJECT_CONTEXT §8), which would otherwise end up in the CSS as unused rules. */
+@source not '../../PROJECT_CONTEXT.md';
+@source not '../../eslint.config.js';
+@source not '../../docs';
+
+@theme {
+  /* Disable Tailwind's default palette so only brand tokens exist (PROJECT_CONTEXT §8). */
+  --color-*: initial;
+
+  --color-brand: #ed1c24;
+  /* TEMPORARY: sampled from an image, awaiting confirmation. */
+  --color-brand-dark: #940417;
+  /* TEMPORARY: sampled from an image, awaiting confirmation. */
+  --color-ink: #1f2834;
+  --color-surface: #fefafe;
+
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-heading:
+    'Montserrat', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-body:
+    'Montserrat', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+
+  /* Entrance motion, used once on page load (hero only). Stagger lives in the token
+     so components never need arbitrary delay values. */
+  --animate-fade-up: fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-up-delay-1: fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+  --animate-fade-up-delay-2: fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+  --animate-fade-up-delay-3: fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+  --animate-grow-x: grow-x 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* Slow zoom on the active hero photo; outlasts the 6 s slide so it never stops mid-view. */
+  --animate-hero-zoom: hero-zoom 7s ease-out both;
+  /* Modal pop-in (contact form confirmation). */
+  --animate-dialog-in: dialog-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes hero-zoom {
+    from {
+      transform: scale(1.08);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes grow-x {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+
+/* Hero fills the visible screen below the sticky navbar (Navbar uses h-20 = 5rem), so the
+   buttons stay above the fold at any zoom or OS display scaling, within sensible bounds. */
+/* Horizontal carousels scroll by swipe, trackpad, dots or keyboard; the bar itself adds nothing. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Full-size document in a dialog: the screen minus room for the close button and margins. */
+/* Dark sections: the default brand-dark focus ring is ~1.6:1 on ink and invisible on brand-dark,
+   so focus rings inside switch to the light surface colour (WCAG 2.4.7 / 1.4.11). */
+@utility focus-ring-light {
+  & :focus-visible {
+    outline-color: var(--color-surface);
+  }
+}
+
+@utility max-h-dialog {
+  max-height: calc(100svh - 6rem);
+}
+
+@utility min-h-hero {
+  min-height: clamp(30rem, calc(100svh - 5rem), 50rem);
+}
+
+/* Mobile menu: the visible screen below the sticky navbar (h-20), so a long menu scrolls instead
+   of running off the bottom of a short screen. */
+@utility max-h-below-header {
+  max-height: calc(100svh - 5rem);
+}
+
+/* Holding tree on About (features/about/components/HoldingTree.jsx). These widths and positions
+   depend on the tree's own spacing, so they live here instead of as arbitrary values. */
+/* Two cards side by side with gap-4 (1rem): each card's centre is a quarter of the row minus a
+   quarter of the gap in from its outer edge. Used for the bar joining the pair. */
+@utility inset-x-pair-centers {
+  left: calc(25% - 0.25rem);
+  right: calc(25% - 0.25rem);
+}
+
+/* xl tree: four flex-1 columns, each with px-2 (1rem in total). One column's content is
+   25% - 1rem wide; the centered subsidiary pair is 200% + 1rem of one column's content. */
+@utility w-tree-column {
+  width: calc(25% - 1rem);
+}
+
+@utility w-tree-column-pair {
+  width: calc(200% + 1rem);
+}
+
+@layer base {
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-dark);
+    outline-offset: 2px;
+  }
+}

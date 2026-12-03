@@ -1,0 +1,47 @@
+// Writes a static HTML file for every route after `vite build` (see the "build" script).
+// Each file is dist/index.html with the page's markup in #root and its <title>/<meta> in <head>,
+// so crawlers and link previews get real content without running JavaScript.
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+const distDir = join(root, 'dist')
+const serverDir = join(root, 'dist-ssr')
+
+const template = await readFile(join(distDir, 'index.html'), 'utf8')
+const { render, getPrerenderPaths } = await import(
+  pathToFileURL(join(serverDir, 'entry-server.js')).href
+)
+
+// Head tags are marked so src/main.jsx can drop them once React renders its own (otherwise
+// every page would end up with two <title> elements).
+const HEAD_TAG_START = /<(title|meta)(?=[\s>])/g
+
+function fillTemplate({ html, head, lang }) {
+  const markedHead = head.replace(HEAD_TAG_START, '<$1 data-prerender')
+  return template
+    .replace(/<html lang="[^"]*">/, `<html lang="${lang}">`)
+    .replace('</head>', `${markedHead}</head>`)
+    .replace('<div id="root"></div>', `<div id="root">${html}</div>`)
+}
+
+// "/" → dist/index.html, "/id/about" → dist/id/about/index.html
+function outputFile(url) {
+  return join(distDir, ...url.split('/').filter(Boolean), 'index.html')
+}
+
+const paths = getPrerenderPaths()
+for (const url of paths) {
+  const page = await render(url)
+  if (page.status !== 200) throw new Error(`${url} rendered with status ${page.status}`)
+  const file = outputFile(url)
+  await mkdir(dirname(file), { recursive: true })
+  await writeFile(file, fillTemplate(page))
+}
+
+// A static host can serve this for unknown URLs (it renders the not-found page).
+await writeFile(join(distDir, '404.html'), fillTemplate(await render('/404')))
+
+await rm(serverDir, { recursive: true, force: true })
+console.log(`Prerendered ${paths.length} pages + 404.html`)
