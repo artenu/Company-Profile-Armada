@@ -1,0 +1,73 @@
+# Checks and builds every push and pull request. On a push to main, it also uploads the built
+# site (dist/) to the cPanel hosting over FTPS.
+#
+# One-time setup in GitHub → Settings → Secrets and variables → Actions:
+#   Variables: FTP_SERVER     e.g. ftp.armada.co.id
+#              FTP_USERNAME   the cPanel FTP account, e.g. deploy@armada.co.id
+#              FTP_SERVER_DIR folder of the site on the server, ending in "/" (default: public_html/)
+#   Secret:    FTP_PASSWORD
+# Until FTP_SERVER is set, the deploy job is skipped and only the checks run.
+
+name: CI & Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Lint & build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          # dist/.htaccess is a hidden file and would be left out otherwise.
+          include-hidden-files: true
+          retention-days: 7
+
+  deploy:
+    name: Deploy to cPanel
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.FTP_SERVER != ''
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    # Never run two uploads at the same time; a newer push waits for the current one.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      # Uploads only changed files. Files this action uploaded earlier and that are no longer in
+      # dist/ are deleted from the server; other files on the server are left alone.
+      - uses: SamKirkland/FTP-Deploy-Action@v4.3.6
+        with:
+          server: ${{ vars.FTP_SERVER }}
+          username: ${{ vars.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./dist/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}
