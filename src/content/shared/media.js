@@ -4,7 +4,7 @@ import thirdPartyLogistics from '@/assets/images/services/3pl-logistics-1.jpg'
 import customsClearance from '@/assets/images/services/customs-clearance-inspection.jpg'
 import freightForwarding from '@/assets/images/services/freight-forwarding-main.jpg'
 import landTransportation from '@/assets/images/services/land-transportation-2.jpg'
-import shippingAgency from '@/assets/images/services/shipping-agency-1.jpg'
+import shippingAgency2 from '@/assets/images/services/shipping-agency-2.jpg'
 import stevedoring from '@/assets/images/services/stevedoring-2.jpg'
 import stevedoringGrab from '@/assets/images/services/stevedoring-4.jpg'
 import warehousing from '@/assets/images/services/warehousing-2.jpg'
@@ -36,7 +36,7 @@ export const serviceImages = {
   'land-transportation': { src: landTransportation, width: 1920, height: 1440 },
   warehousing: { src: warehousing, width: 1920, height: 1080 },
   'customs-clearance': { src: customsClearance, width: 1086, height: 1448 },
-  'shipping-agency': { src: shippingAgency, width: 1920, height: 1016 },
+  'shipping-agency': { src: shippingAgency2, width: 1920, height: 1016 },
   stevedoring: { src: stevedoring, width: 1920, height: 1440 },
 }
 
