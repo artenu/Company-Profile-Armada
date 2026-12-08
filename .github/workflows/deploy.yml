@@ -1,8 +1,11 @@
 # Checks and builds every push and pull request. On a push to main, it also uploads the built
-# site (dist/) to the cPanel hosting over FTPS.
+# site (dist/) to the cPanel hosting over FTPS. The "Publish to website" button of the CMS
+# (armada-cms) starts the same run through a repository_dispatch event ("cms-publish").
 #
 # One-time setup in GitHub → Settings → Secrets and variables → Actions:
-#   Variables: FTP_SERVER     e.g. ftp.armada.co.id
+#   Variables: CMS_API_URL    where the CMS runs, e.g. https://cms.armada.co.id (the Insights
+#                             articles are downloaded from it before every build)
+#              FTP_SERVER     e.g. ftp.armada.co.id
 #              FTP_USERNAME   the cPanel FTP account, e.g. deploy@armada.co.id
 #              FTP_SERVER_DIR folder of the site on the server, ending in "/" (default: public_html/)
 #   Secret:    FTP_PASSWORD
@@ -15,6 +18,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  repository_dispatch:
+    types: [cms-publish]
 
 permissions:
   contents: read
@@ -32,6 +37,11 @@ jobs:
           cache: npm
 
       - run: npm ci
+      # The published Insights articles, into src/content/news/articles.json. If the CMS can't
+      # be reached, the run stops here and the live site stays as it is.
+      - run: npm run news:pull
+        env:
+          CMS_API_URL: ${{ vars.CMS_API_URL }}
       - run: npm run lint
       - run: npm run format:check
       - run: npm run build
