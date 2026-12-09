@@ -5,7 +5,9 @@ import { cn } from '@/lib/cn'
 
 const SPEED_PX_PER_SECOND = 45
 
-// Two identical sets let the track wrap to the first set without a visible jump.
+// When the items overflow the track, a second, identical set lets it wrap to the first set
+// without a visible jump. When they all fit (e.g. one or two articles), the items stand still
+// and there is no second set, which would otherwise show up as duplicates.
 export function ContinuousCarousel({ label, labels, itemClassName, className, children }) {
   const items = Children.toArray(children)
   const regionRef = useRef(null)
@@ -19,6 +21,8 @@ export function ContinuousCarousel({ label, labels, itemClassName, className, ch
   const [hasFocus, setHasFocus] = useState(false)
   const [isPaused, setIsPaused] = useState(false)
   const [pages, setPages] = useState({ count: 1, active: 0 })
+  // False until measured: the prerendered HTML has one set, so nothing is repeated without JS.
+  const [loops, setLoops] = useState(false)
 
   useEffect(() => {
     const track = trackRef.current
@@ -26,11 +30,26 @@ export function ContinuousCarousel({ label, labels, itemClassName, className, ch
 
     function measure() {
       const stride = track.firstElementChild?.getBoundingClientRect().width ?? 0
-      const groupWidth =
-        track.children[items.length]?.offsetLeft - track.firstElementChild?.offsetLeft
-      strideRef.current = stride
-      groupWidthRef.current = groupWidth || 0
+      // The width of one set: up to where the repeat starts, or the whole track without one.
+      const groupWidth = loops
+        ? track.children[items.length]?.offsetLeft - track.firstElementChild?.offsetLeft
+        : track.scrollWidth
       if (!stride || !groupWidth) return
+
+      const overflows = groupWidth - track.clientWidth > 1
+      if (overflows !== loops) {
+        if (!overflows) track.scrollLeft = 0
+        setLoops(overflows)
+        return // measured again once the set is added or removed
+      }
+      strideRef.current = stride
+      groupWidthRef.current = loops ? groupWidth : 0
+      if (!loops) {
+        setPages((previous) =>
+          previous.count === 1 && previous.active === 0 ? previous : { count: 1, active: 0 },
+        )
+        return
+      }
 
       const count = Math.max(1, Math.ceil((groupWidth - track.clientWidth - 2) / stride) + 1)
       const offset = ((track.scrollLeft % groupWidth) + groupWidth) % groupWidth
@@ -48,7 +67,7 @@ export function ContinuousCarousel({ label, labels, itemClassName, className, ch
       resizeObserver.disconnect()
       track.removeEventListener('scroll', measure)
     }
-  }, [items.length])
+  }, [items.length, loops])
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -60,7 +79,9 @@ export function ContinuousCarousel({ label, labels, itemClassName, className, ch
   }, [])
 
   useEffect(() => {
-    if (isPaused || isHovered || hasFocus || !isVisible || prefersReducedMotion) return undefined
+    if (!loops || isPaused || isHovered || hasFocus || !isVisible || prefersReducedMotion) {
+      return undefined
+    }
 
     const track = trackRef.current
     let frame
@@ -79,7 +100,7 @@ export function ContinuousCarousel({ label, labels, itemClassName, className, ch
     }
     frame = requestAnimationFrame(advance)
     return () => cancelAnimationFrame(frame)
-  }, [hasFocus, isHovered, isPaused, isVisible, prefersReducedMotion])
+  }, [hasFocus, isHovered, isPaused, isVisible, loops, prefersReducedMotion])
 
   function move(direction) {
     const track = trackRef.current
@@ -129,11 +150,18 @@ export function ContinuousCarousel({ label, labels, itemClassName, className, ch
             {item}
           </li>
         ))}
-        {items.map((item) => (
-          <li key={`repeat-${item.key}`} className={cn('flex shrink-0 px-3', itemClassName)}>
-            {item}
-          </li>
-        ))}
+        {/* The repeat is for the eye only: screen readers and the Tab key skip it. */}
+        {loops &&
+          items.map((item) => (
+            <li
+              key={`repeat-${item.key}`}
+              aria-hidden="true"
+              inert
+              className={cn('flex shrink-0 px-3', itemClassName)}
+            >
+              {item}
+            </li>
+          ))}
       </ul>
 
       {pages.count > 1 && (
