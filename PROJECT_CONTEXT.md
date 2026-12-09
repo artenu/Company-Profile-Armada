@@ -411,9 +411,14 @@ Alurnya:
 1. Admin menyimpan artikel di CMS (status *Draft* atau *Published*).
 2. Tombol **Publish to website** di CMS memicu GitHub Actions (`repository_dispatch` bertipe
    `cms-publish`, lihat `.github/workflows/deploy.yml`).
-3. Sebelum lint & build, `npm run news:pull` (`scripts/fetch-news.js`) mengunduh artikel
+3. Sebelum build, `npm run news:pull` (`scripts/fetch-news.js`) mengunduh artikel
    *Published* dari `GET <CMS_API_URL>/api/articles` ke `src/content/news/articles.json`
    (di-.gitignore). Website tetap statis dan setiap artikel tetap di-prerender (SEO).
+   Run dari CMS (dan run malam) memakai job cepat `publish`: satu job, tanpa lint & format:check
+   (kode di `main` sudah lolos saat di-push), langsung build lalu upload.
+   Data artikel ada di chunk bernama tetap `assets/news-data.js` (`vite.config.js`, tanpa hash,
+   `no-cache` di `public/.htaccess`), jadi perubahan artikel hanya mengubah file itu dan halaman
+   yang menampilkan artikel. Upload FTP pun hanya beberapa file, bukan seluruh situs.
 4. Jika CMS tidak bisa dihubungi, build berhenti dan situs live tidak berubah.
 5. Artikel boleh punya **tanggal take-down** (opsional). Mulai 00:00 WIB tanggal itu CMS tidak lagi
    mengirimnya, dan workflow berjalan otomatis **setiap malam pukul 00:05 WIB** (`schedule` di

@@ -38,7 +38,11 @@ CMS_API_URL=http://127.0.0.1:3000 npm run news:pull   # or put CMS_API_URL=... i
 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) downloads the articles from the CMS,
 then runs lint, the format check and the build on every push and pull request. A push to `main`
 also uploads `dist/` to the cPanel hosting over FTPS (only changed files). The CMS's **Publish to
-website** button starts the same run (`repository_dispatch`, type `cms-publish`).
+website** button (`repository_dispatch`, type `cms-publish`) and the nightly take-down run use a
+faster single job, `publish`: download the articles, build, upload, without lint and the format
+check (the code on `main` passed them on its push). The articles are bundled into
+`assets/news-data.js`, whose name never changes (`vite.config.js`), so an article change uploads
+that file and the pages showing articles rather than the whole site.
 
 One-time setup in GitHub → **Settings → Secrets and variables → Actions**:
 

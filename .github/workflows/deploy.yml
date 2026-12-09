@@ -1,9 +1,13 @@
-# Checks and builds every push and pull request. On a push to main, it also uploads the built
-# site (dist/) to the cPanel hosting over FTPS. The "Publish to website" button of the CMS
-# (armada-cms) starts the same run through a repository_dispatch event ("cms-publish").
-# It also runs every night at 00:05 WIB, so an Insights article whose take-down date has come
-# leaves the live site that night (the CMS stops listing it from 00:00 WIB). Only changed files
-# are uploaded, so a night without changes uploads nothing.
+# Two paths:
+# - Code changes (push, pull request, manual run): "build" checks and builds; on a push to main,
+#   "deploy" then uploads the built site (dist/) to the cPanel hosting over FTPS.
+# - Article changes: the "Publish to website" button of the CMS (armada-cms) sends a
+#   repository_dispatch event ("cms-publish"), and every night at 00:05 WIB a run takes down the
+#   Insights articles whose take-down date has come (the CMS stops listing them from 00:00 WIB).
+#   Both run "publish", the fast path: one job that downloads the articles, builds and uploads.
+#   It skips lint and format:check, which the same code on main already passed on its push.
+# Only changed files are uploaded. The articles are in assets/news-data.js (vite.config.js), so an
+# article change uploads that file and the pages that show articles, not the whole site.
 #
 # One-time setup in GitHub → Settings → Secrets and variables → Actions:
 #   Variables: CMS_API_URL    where the CMS runs, e.g. https://cms.armada.co.id (the Insights
@@ -34,8 +38,7 @@ permissions:
 jobs:
   build:
     name: Lint & build
-    # The nightly run only makes sense once the CMS is online.
-    if: github.event_name != 'schedule' || vars.CMS_API_URL != ''
+    if: github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     env:
       # Where the CMS runs: news:pull downloads the articles from it, and the build points the
@@ -84,6 +87,44 @@ jobs:
 
       # Uploads only changed files. Files this action uploaded earlier and that are no longer in
       # dist/ are deleted from the server; other files on the server are left alone.
+      - uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ vars.FTP_SERVER }}
+          username: ${{ vars.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./dist/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}
+
+  publish:
+    name: Publish articles
+    # From the CMS, or nightly once the CMS is online. Without FTP_SERVER there is nowhere to upload.
+    if: >-
+      vars.FTP_SERVER != '' && (github.event_name == 'repository_dispatch' ||
+      (github.event_name == 'schedule' && vars.CMS_API_URL != ''))
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    # Shares the queue with "deploy": never two uploads at once. Clicking Publish several times
+    # leaves one run uploading and only the newest one waiting; the ones in between are cancelled.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      CMS_API_URL: ${{ vars.CMS_API_URL }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      # If the CMS can't be reached, the run stops here and the live site stays as it is.
+      - run: npm run news:pull
+      - run: npm run build
+
       - uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
           server: ${{ vars.FTP_SERVER }}
