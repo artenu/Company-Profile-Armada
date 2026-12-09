@@ -16,15 +16,18 @@ export function Footer() {
   const { footer, navigation, services } = content[locale]
   const year = new Date().getFullYear()
 
-  // Same pages as the header menu, plus the Contact page (a button in the header).
+  // Same pages as the header menu, plus submenu pages marked `inFooter` (Careers) and the
+  // Contact page (a button in the header).
   const menuLinks = [
-    ...navigation.main.map((item) => ({
-      id: item.id,
-      label: item.label,
-      to: localizePath(item.path, locale),
-    })),
-    { id: 'contact', label: navigation.actions.contact, to: localizePath('/contact', locale) },
+    ...navigation.main,
+    ...navigation.main.flatMap((item) => item.children ?? []).filter((child) => child.inFooter),
   ]
+    .map((item) => ({ id: item.id, label: item.label, to: localizePath(item.path, locale) }))
+    .concat({
+      id: 'contact',
+      label: navigation.actions.contact,
+      to: localizePath('/contact', locale),
+    })
   const serviceLinks = services.items.map((item) => ({
     id: item.slug,
     label: item.name,

@@ -26,7 +26,7 @@ permintaan yang bertentangan dengan dokumen ini, tanyakan dulu sebelum mengerjak
 | `/news/:slug` | News Detail | Isi artikel + insight lainnya |
 | `/credential` | Credentials | Judul halaman (h1), lalu sertifikasi (sertifikat halal perusahaan + sertifikat staf, carousel) dan keanggotaan asosiasi (h2). Semua asosiasi, anggota, dan dokumen tampil sekaligus (tanpa tab/carousel); dokumen bisa diperbesar |
 | `/contact` | Contact | Kartu alamat/telepon/email, tombol WhatsApp, form kontak (Web3Forms) |
-| `/careers` | Careers | Lowongan & cara melamar. Belum ada data dari HR: halaman menyatakan belum ada lowongan yang ditampilkan, dan tautannya disembunyikan dari menu |
+| `/careers` | Careers | Halaman karier umum (2026-12-09): header foto tim pelabuhan, bidang kerja (6 kartu, sesuai layanan), "Mengapa Armada" (3 poin yang merujuk ke milestones, network, credentials), dan pernyataan jujur bahwa belum ada lowongan + tombol ke /contact. Tidak ada posisi, tunjangan, atau cara melamar karangan |
 | `*` | 404 | Halaman tidak ditemukan |
 
 **Dua bahasa (diputuskan 2026-11-13):** Inggris adalah default tanpa prefix (`/about`),
@@ -49,14 +49,17 @@ telepon sebagai jalur lain. Tidak ada library tambahan (pakai `fetch`).
 Urutan menu navbar: Home · About Us · Services · Network · Insights · Credentials (menu
 "Insights" mengarah ke route `/news`). **About Us** punya submenu ke section di `/about`: Our Story
 (`#our-story`), Milestones (`#milestones`), Leadership (`#leadership`), Holding Structure
-(`#holding-structure`). **Services** punya submenu ke ketujuh halaman `/services/:slug`; daftarnya
+(`#holding-structure`), dan **Careers** (`/careers`, halaman tersendiri; `About Us` ikut tersorot saat
+di /careers). **Services** punya submenu ke ketujuh halaman `/services/:slug`; daftarnya
 diambil otomatis dari `content/<locale>/services.js` (nama dan urutan sama). Di desktop berupa
 dropdown (`NavDropdown`), di menu mobile berupa daftar menjorok. Id section About ada di
-`features/about/sectionIds.js` dan menjadi bagian URL publik. **Careers** disembunyikan dari menu (navbar dan footer) sampai HR
-menyediakan lowongan; halaman `/careers` dan URL-nya tetap ada. Untuk menampilkannya lagi,
-kembalikan barisnya di `content/<locale>/navigation.js`. Di kanan navbar: pilihan bahasa
-(ID · EN) dan tombol **Contact Us** (ke `/contact`). Tombol **Login** dan **WhatsApp** baru tampil
-setelah `loginUrl` / `whatsapp` di `content/shared/company.js` diisi (lihat `lib/placeholder.js`).
+`features/about/sectionIds.js` dan menjadi bagian URL publik. Menu footer = item utama navbar +
+submenu yang diberi `inFooter: true` (Careers) + Contact. Di kanan navbar: pilihan bahasa
+(ID · EN), tombol **Contact Us** (ke `/contact`), dan tombol **Login** yang membuka halaman admin
+CMS (`<CMS_API_URL>/login`). URL-nya dibentuk saat build dari `CMS_API_URL` (`.env.local`, atau
+variable GitHub di CI; diteruskan ke bundle lewat `envPrefix` di `vite.config.js`); tanpa nilai itu
+tombol Login disembunyikan. Tombol **WhatsApp** baru tampil setelah `whatsapp` di
+`content/shared/company.js` diisi (lihat `lib/placeholder.js`).
 
 **Aturan placeholder (2026-11-17):** teks `[ISI: ...]` tidak boleh sampai ke pengunjung. Elemen
 yang datanya belum ada disembunyikan atau diganti pernyataan jujur, bukan data karangan. Artikel
@@ -412,6 +415,11 @@ Alurnya:
    *Published* dari `GET <CMS_API_URL>/api/articles` ke `src/content/news/articles.json`
    (di-.gitignore). Website tetap statis dan setiap artikel tetap di-prerender (SEO).
 4. Jika CMS tidak bisa dihubungi, build berhenti dan situs live tidak berubah.
+5. Artikel boleh punya **tanggal take-down** (opsional). Mulai 00:00 WIB tanggal itu CMS tidak lagi
+   mengirimnya, dan workflow berjalan otomatis **setiap malam pukul 00:05 WIB** (`schedule` di
+   deploy.yml), jadi artikel itu hilang dari situs live malam itu juga tanpa perlu Publish. Di CMS
+   artikel tetap ada dengan status *Expired*. Run malam hanya jalan bila variable `CMS_API_URL`
+   sudah diisi.
 
 Untuk development lokal: jalankan CMS, lalu `CMS_API_URL=http://127.0.0.1:3000 npm run news:pull`
 (atau tulis `CMS_API_URL=...` di `.env.local`) sebelum `npm run dev`.

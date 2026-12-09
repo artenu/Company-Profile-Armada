@@ -13,6 +13,8 @@ export const navigation = {
         { id: 'milestones', label: 'Milestones', path: '/about#milestones' },
         { id: 'leadership', label: 'Leadership', path: '/about#leadership' },
         { id: 'holding', label: 'Holding Structure', path: '/about#holding-structure' },
+        // A page of its own, not a section of /about. `inFooter`: also listed in the footer menu.
+        { id: 'careers', label: 'Careers', path: '/careers', inFooter: true },
       ],
     },
     {
@@ -29,8 +31,6 @@ export const navigation = {
     { id: 'network', label: 'Network', path: '/network' },
     { id: 'news', label: 'Insights', path: '/news' },
     { id: 'credentials', label: 'Credentials', path: '/credential' },
-    // Careers (/careers) is left out until HR supplies openings; the page and its URL still exist.
-    // To show it again: { id: 'careers', label: 'Careers', path: '/careers' },
   ],
   actions: {
     contact: 'Contact Us',

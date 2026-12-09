@@ -1,6 +1,6 @@
 import { ChevronDown } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
-import { Link, NavLink } from 'react-router'
+import { Link, NavLink, useLocation } from 'react-router'
 import { cn } from '@/lib/cn'
 import { localizePath } from '@/lib/i18n'
 
@@ -13,6 +13,11 @@ export function NavDropdown({ item, locale, linkClassName, activeClassName, togg
   const [isOpen, setIsOpen] = useState(false)
   const buttonRef = useRef(null)
   const menuId = useId()
+  const { pathname } = useLocation()
+  // Highlighted on its own page and on a submenu page elsewhere, e.g. About Us on /careers.
+  const onChildPage = item.children.some(
+    (child) => localizePath(child.path.split('#')[0], locale) === pathname,
+  )
 
   useEffect(() => {
     if (!isOpen) return undefined
@@ -46,7 +51,9 @@ export function NavDropdown({ item, locale, linkClassName, activeClassName, togg
     >
       <NavLink
         to={localizePath(item.path, locale)}
-        className={({ isActive }) => cn(linkClassName, isActive && activeClassName)}
+        className={({ isActive }) =>
+          cn(linkClassName, (isActive || onChildPage) && activeClassName)
+        }
       >
         {item.label}
       </NavLink>

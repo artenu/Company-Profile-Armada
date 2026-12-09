@@ -3,6 +3,11 @@
 // Every social account uses this handle.
 const SOCIAL_HANDLE = 'armadagroupid'
 
+// The CMS (armada-cms) serves its admin sign-in page at /login on the same address as its API.
+// CMS_API_URL comes from .env.local or the CI build (vite.config.js); without it the Login button
+// stays hidden (components/layout/NavbarActions.jsx).
+const CMS_URL = import.meta.env.CMS_API_URL?.trim().replace(/\/+$/, '')
+
 export const company = {
   name: 'PT Armada Logistik Indonesia',
   // Office addresses, in display order. Each one is a list of lines, shown exactly as written.
@@ -24,7 +29,7 @@ export const company = {
   phone: '+62 878-5277-7080',
   whatsapp: '[ISI: nomor WhatsApp, format 62xxxxxxxxxx]',
   email: 'admin@armada.co.id',
-  loginUrl: '[ISI: URL halaman login]',
+  loginUrl: CMS_URL ? `${CMS_URL}/login` : '[ISI: CMS_API_URL]',
   socialHandle: SOCIAL_HANDLE,
   // `id` picks the icon in components/layout/SocialIcon.jsx. URLs follow each platform's
   // standard profile format for the handle above, except Facebook, whose page name differs.
