@@ -10,6 +10,7 @@ structure, import boundaries, and content rules.
 
 | Command | Purpose |
 |---|---|
+| `npm run news:pull` | Download the published Insights articles from the CMS (needs `CMS_API_URL`, see below) |
 | `npm run dev` | Dev server |
 | `npm run build` | Production build to `dist/` |
 | `npm run preview` | Serve `dist/` locally |
@@ -21,16 +22,29 @@ structure, import boundaries, and content rules.
 
 Node.js `^20.19.0` or `>=22.12.0` (required by Vite 8).
 
+## Insights articles (CMS)
+
+Articles are managed in the separate CMS (`armada-cms` repo, admin page at the CMS domain), not in
+this repo. `npm run news:pull` downloads the published ones into
+`src/content/news/articles.json` (git-ignored); the build needs that file. Locally, start the CMS
+and run:
+
+```bash
+CMS_API_URL=http://127.0.0.1:3000 npm run news:pull   # or put CMS_API_URL=... in .env.local
+```
+
 ## Deploy
 
-[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) runs lint, the format check and the
-build on every push and pull request. A push to `main` also uploads `dist/` to the cPanel hosting
-over FTPS (only changed files).
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) downloads the articles from the CMS,
+then runs lint, the format check and the build on every push and pull request. A push to `main`
+also uploads `dist/` to the cPanel hosting over FTPS (only changed files). The CMS's **Publish to
+website** button starts the same run (`repository_dispatch`, type `cms-publish`).
 
 One-time setup in GitHub → **Settings → Secrets and variables → Actions**:
 
 | Kind | Name | Value |
 |---|---|---|
+| Variable | `CMS_API_URL` | Where the CMS runs, e.g. `https://cms.armada.co.id` (required: the build stops without it) |
 | Variable | `FTP_SERVER` | FTP host, e.g. `ftp.armada.co.id` |
 | Variable | `FTP_USERNAME` | cPanel FTP account |
 | Variable | `FTP_SERVER_DIR` | Site folder on the server, ending in `/` (default `public_html/`) |
@@ -45,7 +59,7 @@ shows a blank page. Keep the project in a path without `#`.
 
 ## Where things live
 
-- Text and data: `src/content/` (`en/`, `id/`, `shared/`, `news/`)
+- Text and data: `src/content/` (`en/`, `id/`, `shared/`); Insights articles: the CMS
 - Brand tokens (colors, fonts): `src/styles/index.css`
 - Routes: `src/app/router.jsx`
 - Import boundary rules: `eslint.config.js`

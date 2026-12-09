@@ -10,7 +10,7 @@ permintaan yang bertentangan dengan dokumen ini, tanyakan dulu sebelum mengerjak
 
 - **Perusahaan:** PT Armada Logistik Indonesia — Jasa Pengurusan Transportasi (JPT), fokus trucking container.
 - **Tujuan website:** calon klien B2B (importir, eksportir, freight forwarder) cepat memahami layanan, area cakupan, armada, dan cara menghubungi.
-- **Jenis aplikasi:** website statis multi-halaman (SPA + prerender), tanpa backend sendiri. Kontak lewat link WhatsApp, telepon, email, dan form di `/contact` yang dikirim lewat layanan formulir Web3Forms ke `admin@armada.co.id` (disetujui klien 2026-11-23; satu-satunya layanan pihak ketiga yang menerima data pengunjung).
+- **Jenis aplikasi:** website statis multi-halaman (SPA + prerender), tanpa backend sendiri. Artikel Insights dikelola di CMS terpisah (`armada-cms`, diputuskan 2026-12-08) dan diunduh saat build, jadi website tetap statis (lihat §9 News). Kontak lewat link WhatsApp, telepon, email, dan form di `/contact` yang dikirim lewat layanan formulir Web3Forms ke `admin@armada.co.id` (disetujui klien 2026-11-23; satu-satunya layanan pihak ketiga yang menerima data pengunjung).
 - **Prioritas utama:** fondasi yang kuat dan **mudah di-maintain** jangka panjang. Kecepatan menulis kode bukan prioritas; kejelasan struktur adalah prioritas.
 
 ### Halaman
@@ -26,7 +26,7 @@ permintaan yang bertentangan dengan dokumen ini, tanyakan dulu sebelum mengerjak
 | `/news/:slug` | News Detail | Isi artikel + insight lainnya |
 | `/credential` | Credentials | Judul halaman (h1), lalu sertifikasi (sertifikat halal perusahaan + sertifikat staf, carousel) dan keanggotaan asosiasi (h2). Semua asosiasi, anggota, dan dokumen tampil sekaligus (tanpa tab/carousel); dokumen bisa diperbesar |
 | `/contact` | Contact | Kartu alamat/telepon/email, tombol WhatsApp, form kontak (Web3Forms) |
-| `/careers` | Careers | Lowongan & cara melamar. Belum ada data dari HR: halaman menyatakan belum ada lowongan yang ditampilkan, dan tautannya disembunyikan dari menu |
+| `/careers` | Careers | Halaman karier umum (2026-12-09): header foto tim pelabuhan, bidang kerja (6 kartu, sesuai layanan), "Mengapa Armada" (3 poin yang merujuk ke milestones, network, credentials), dan pernyataan jujur bahwa belum ada lowongan + tombol ke /contact. Tidak ada posisi, tunjangan, atau cara melamar karangan |
 | `*` | 404 | Halaman tidak ditemukan |
 
 **Dua bahasa (diputuskan 2026-11-13):** Inggris adalah default tanpa prefix (`/about`),
@@ -49,14 +49,17 @@ telepon sebagai jalur lain. Tidak ada library tambahan (pakai `fetch`).
 Urutan menu navbar: Home · About Us · Services · Network · Insights · Credentials (menu
 "Insights" mengarah ke route `/news`). **About Us** punya submenu ke section di `/about`: Our Story
 (`#our-story`), Milestones (`#milestones`), Leadership (`#leadership`), Holding Structure
-(`#holding-structure`). **Services** punya submenu ke ketujuh halaman `/services/:slug`; daftarnya
+(`#holding-structure`), dan **Careers** (`/careers`, halaman tersendiri; `About Us` ikut tersorot saat
+di /careers). **Services** punya submenu ke ketujuh halaman `/services/:slug`; daftarnya
 diambil otomatis dari `content/<locale>/services.js` (nama dan urutan sama). Di desktop berupa
 dropdown (`NavDropdown`), di menu mobile berupa daftar menjorok. Id section About ada di
-`features/about/sectionIds.js` dan menjadi bagian URL publik. **Careers** disembunyikan dari menu (navbar dan footer) sampai HR
-menyediakan lowongan; halaman `/careers` dan URL-nya tetap ada. Untuk menampilkannya lagi,
-kembalikan barisnya di `content/<locale>/navigation.js`. Di kanan navbar: pilihan bahasa
-(ID · EN) dan tombol **Contact Us** (ke `/contact`). Tombol **Login** dan **WhatsApp** baru tampil
-setelah `loginUrl` / `whatsapp` di `content/shared/company.js` diisi (lihat `lib/placeholder.js`).
+`features/about/sectionIds.js` dan menjadi bagian URL publik. Menu footer = item utama navbar +
+submenu yang diberi `inFooter: true` (Careers) + Contact. Di kanan navbar: pilihan bahasa
+(ID · EN), tombol **Contact Us** (ke `/contact`), dan tombol **Login** yang membuka halaman admin
+CMS (`<CMS_API_URL>/login`). URL-nya dibentuk saat build dari `CMS_API_URL` (`.env.local`, atau
+variable GitHub di CI; diteruskan ke bundle lewat `envPrefix` di `vite.config.js`); tanpa nilai itu
+tombol Login disembunyikan. Tombol **WhatsApp** baru tampil setelah `whatsapp` di
+`content/shared/company.js` diisi (lihat `lib/placeholder.js`).
 
 **Aturan placeholder (2026-11-17):** teks `[ISI: ...]` tidak boleh sampai ke pengunjung. Elemen
 yang datanya belum ada disembunyikan atau diganti pernyataan jujur, bukan data karangan. Artikel
@@ -168,9 +171,9 @@ armada-company-profile/
 │   │   │   └── home.js, about.js, services.js, network.js, credentials.js,
 │   │   │       insightPage.js, contactCta.js, contactPage.js, careers.js
 │   │   ├── id/              # teks Bahasa Indonesia, bentuk sama persis dengan en/
-│   │   └── news/            # satu file per berita (berisi kedua bahasa)
-│   │       ├── index.js     # mengumpulkan & mengekspor semua berita
-│   │       └── judul-berita.js
+│   │   └── news/            # berita dikelola di CMS (lihat §9 News)
+│   │       ├── index.js     # mengekspor berita dari articles.json
+│   │       └── articles.json  # diunduh dari CMS oleh `npm run news:pull` (di-.gitignore)
 │   │
 │   ├── hooks/               # hook global yang dipakai ≥ 2 feature
 │   ├── lib/                 # fungsi murni: cn(), formatter, konstanta
@@ -397,35 +400,52 @@ export const services = {
 }
 ```
 
-### News
+### News (dikelola lewat CMS sejak 2026-12-08)
 
-Berita adalah satu-satunya konten yang akan sering bertambah, jadi strukturnya dibuat supaya
-**menambah berita = menambah satu file**, tanpa menyentuh komponen.
+Berita adalah satu-satunya konten yang sering bertambah, jadi **dikelola non-developer lewat CMS**
+(repo terpisah `armada-cms`: API NestJS + PostgreSQL + halaman admin, di `cms.armada.co.id`).
+Menambah, mengubah, atau menghapus artikel dilakukan di halaman admin, bukan di repo ini.
+
+Alurnya:
+
+1. Admin menyimpan artikel di CMS (status *Draft* atau *Published*).
+2. Tombol **Publish to website** di CMS memicu GitHub Actions (`repository_dispatch` bertipe
+   `cms-publish`, lihat `.github/workflows/deploy.yml`).
+3. Sebelum lint & build, `npm run news:pull` (`scripts/fetch-news.js`) mengunduh artikel
+   *Published* dari `GET <CMS_API_URL>/api/articles` ke `src/content/news/articles.json`
+   (di-.gitignore). Website tetap statis dan setiap artikel tetap di-prerender (SEO).
+4. Jika CMS tidak bisa dihubungi, build berhenti dan situs live tidak berubah.
+5. Artikel boleh punya **tanggal take-down** (opsional). Mulai 00:00 WIB tanggal itu CMS tidak lagi
+   mengirimnya, dan workflow berjalan otomatis **setiap malam pukul 00:05 WIB** (`schedule` di
+   deploy.yml), jadi artikel itu hilang dari situs live malam itu juga tanpa perlu Publish. Di CMS
+   artikel tetap ada dengan status *Expired*. Run malam hanya jalan bila variable `CMS_API_URL`
+   sudah diisi.
+
+Untuk development lokal: jalankan CMS, lalu `CMS_API_URL=http://127.0.0.1:3000 npm run news:pull`
+(atau tulis `CMS_API_URL=...` di `.env.local`) sebelum `npm run dev`.
+
+Gambar cover di-upload lewat CMS dan disajikan dari domain CMS (`cover.src` berupa URL absolut),
+bukan dari `src/assets/`. Bentuk satu artikel tetap sama seperti dulu, jadi komponen tidak
+berubah. CMS memvalidasi bentuk ini (`armada-cms/src/articles/article.schema.ts`); menambah jenis
+blok baru berarti mengubah `ArticleBody.jsx` di sini **dan** schema + editor blok di CMS.
 
 ```js
-// content/news/2026-11-xx-judul-berita.js — satu file, kedua bahasa
-export default {
+// Satu artikel di articles.json — kedua bahasa
+{
   slug: 'judul-berita',            // unik, dipakai di URL /news/:slug dan /id/news/:slug
-  date: '2026-11-xx',              // ISO, dipakai untuk sorting
-  cover: '[ISI: path gambar]',
+  date: '2026-11-23',              // ISO, dipakai untuk sorting; '' = belum ada tanggal (tidak ditampilkan)
+  featured: false,                 // artikel unggulan terbaru jadi lead story di /news
+  cover: { src: 'https://cms.armada.co.id/uploads/<file>.jpg', width: 1600, height: 900 },
   en: {
-    title: '[ISI]',
-    category: '[ISI]',             // mis. Company, Operations, Regulation
-    excerpt: '[ISI]',              // 1–2 kalimat untuk kartu; juga paragraf pembuka di halaman artikel
-    // Blok isi: string = paragraf; { list: [...] } = poin-poin dengan awalan tebal; *teks* = miring
-    // (features/news/components/ArticleBody.jsx)
-    body: [
-      '[ISI: paragraf 1]',
-      { list: [{ lead: '[ISI: awalan tebal]', text: '[ISI: sisa kalimat]' }] },
-      '[ISI: paragraf penutup]',
-    ],
+    title: '...',
+    category: '...',               // mis. Industry Events, Operations
+    excerpt: '...',                // 1–2 kalimat untuk kartu; juga paragraf pembuka di halaman artikel
+    // Blok isi: string = paragraf (*teks* = miring); { heading }; { list: [{ lead, text }] } =
+    // poin-poin dengan awalan tebal; { actions: [{ label, to }] } = tombol ke halaman situs
+    // (features/news/components/ArticleBody.jsx). body kosong = artikel "sedang disiapkan".
+    body: ['...', { heading: '...' }, { list: [{ lead: '...', text: '...' }] }],
   },
-  id: {
-    title: '[ISI]',
-    category: '[ISI]',
-    excerpt: '[ISI]',
-    body: ['[ISI: paragraf 1]', '[ISI: paragraf 2]'],
-  },
+  id: { title: '...', category: '...', excerpt: '...', body: [] },
 }
 ```
 
@@ -437,15 +457,14 @@ export default {
 - Placeholder `[ISI: ...]` tetap ditulis dalam Bahasa Indonesia di kedua bahasa.
 
 ```js
-// content/news/index.js — kumpulkan otomatis semua file berita
-const modules = import.meta.glob('./*.js', { eager: true, import: 'default' })
-export const news = Object.values(modules)
+// content/news/index.js — artikel dari CMS (diunduh oleh `npm run news:pull`)
+import articles from './articles.json'
+export const news = articles
 ```
 
 - Sorting, pencarian by slug, dan "ambil N terbaru" ada di `features/news/lib/getNews.js`, bukan di komponen.
-- Slug tidak berubah setelah dipublikasikan (agar link lama tidak rusak).
-- Jika nanti berita dikelola non-developer, content layer ini bisa diganti dengan headless CMS
-  tanpa mengubah komponen. Yang perlu diubah cukup `getNews.js`.
+- Slug tidak berubah setelah dipublikasikan (agar link lama tidak rusak). CMS menolak perubahan
+  slug untuk artikel berstatus *Published*.
 
 ### Credentials
 
