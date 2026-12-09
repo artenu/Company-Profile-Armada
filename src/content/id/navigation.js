@@ -13,6 +13,8 @@ export const navigation = {
         { id: 'milestones', label: 'Tonggak Sejarah', path: '/about#milestones' },
         { id: 'leadership', label: 'Kepemimpinan', path: '/about#leadership' },
         { id: 'holding', label: 'Struktur Holding', path: '/about#holding-structure' },
+        // Halaman tersendiri, bukan section di /about. `inFooter`: juga ada di menu footer.
+        { id: 'careers', label: 'Karier', path: '/careers', inFooter: true },
       ],
     },
     {
@@ -29,8 +31,6 @@ export const navigation = {
     { id: 'network', label: 'Jaringan', path: '/network' },
     { id: 'news', label: 'Insights', path: '/news' },
     { id: 'credentials', label: 'Kredensial', path: '/credential' },
-    // Karier (/careers) disembunyikan sampai HR menyediakan lowongan; halaman dan URL-nya tetap
-    // ada. Untuk menampilkannya lagi: { id: 'careers', label: 'Karier', path: '/careers' },
   ],
   actions: {
     contact: 'Hubungi Kami',

@@ -28,3 +28,6 @@ design-source/
 # OS junk
 Thumbs.db
 .DS_Store
+
+# Insights articles: downloaded from the CMS by `npm run news:pull` (scripts/fetch-news.js)
+src/content/news/articles.json

@@ -1,11 +1,14 @@
 import { Seo } from '@/components/layout'
-import { CareersOverview } from '@/features/careers'
+import { CareerAreas, CareersHeader, OpenPositions, WhyArmada } from '@/features/careers'
 
 export function CareersPage() {
   return (
     <>
       <Seo page="careers" />
-      <CareersOverview />
+      <CareersHeader />
+      <CareerAreas />
+      <WhyArmada />
+      <OpenPositions />
     </>
   )
 }

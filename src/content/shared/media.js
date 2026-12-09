@@ -52,6 +52,9 @@ export const networkMap = { src: networkMapImage, width: 1760, height: 660 }
 // The truck sits on the left.
 export const contactImage = { src: contactBandPhoto, width: 1536, height: 1024 }
 
+// Banner behind the /careers title: the port team photo of the Home slideshow (people at work).
+export const careersBanner = { src: heroPortTeam, width: 1672, height: 941 }
+
 // Banner behind the /contact title (8.CONTACT/BANNER CONTACT.png re-encoded as JPEG). Its left
 // side is a dark gradient made for text.
 export const contactBanner = { src: contactBannerImage, width: 1916, height: 821 }
