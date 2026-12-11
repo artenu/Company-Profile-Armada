@@ -172,7 +172,7 @@ armada-company-profile/
 │   │   │       insightPage.js, contactCta.js, contactPage.js, careers.js
 │   │   ├── id/              # teks Bahasa Indonesia, bentuk sama persis dengan en/
 │   │   └── news/            # berita dikelola di CMS (lihat §9 News)
-│   │       ├── index.js     # mengekspor berita dari articles.json
+│   │       ├── index.js     # loadNews(): memuat berita (live: news-data.json)
 │   │       └── articles.json  # diunduh dari CMS oleh `npm run news:pull` (di-.gitignore)
 │   │
 │   ├── hooks/               # hook global yang dipakai ≥ 2 feature
@@ -416,9 +416,11 @@ Alurnya:
    (di-.gitignore). Website tetap statis dan setiap artikel tetap di-prerender (SEO).
    Run dari CMS (dan run malam) memakai job cepat `publish`: satu job, tanpa lint & format:check
    (kode di `main` sudah lolos saat di-push), langsung build lalu upload.
-   Data artikel ada di chunk bernama tetap `assets/news-data.js` (`vite.config.js`, tanpa hash,
-   `no-cache` di `public/.htaccess`), jadi perubahan artikel hanya mengubah file itu dan halaman
-   yang menampilkan artikel. Upload FTP pun hanya beberapa file, bukan seluruh situs.
+   Data artikel ada di `news-data.json` (ditulis `scripts/prerender.js`), bukan di bundle JS, jadi
+   perubahan artikel hanya mengubah file itu dan halaman yang menampilkan artikel. Upload FTP pun
+   hanya beberapa file, bukan seluruh situs. Browser selalu mengecek versi terbarunya
+   (`fetch` dengan `cache: 'no-cache'` di `content/news/index.js`), karena hosting tidak
+   menjalankan aturan cache di `public/.htaccess`.
 4. Jika CMS tidak bisa dihubungi, build berhenti dan situs live tidak berubah.
 5. Artikel boleh punya **tanggal take-down** (opsional). Mulai 00:00 WIB tanggal itu CMS tidak lagi
    mengirimnya, dan workflow berjalan otomatis **setiap malam pukul 00:05 WIB** (`schedule` di
@@ -463,9 +465,11 @@ blok baru berarti mengubah `ArticleBody.jsx` di sini **dan** schema + editor blo
 
 ```js
 // content/news/index.js — artikel dari CMS (diunduh oleh `npm run news:pull`)
-import articles from './articles.json'
-export const news = articles
+export let news = [] // terisi setelah loadNews(), yang ditunggu main.jsx dan entry-server.jsx
+export async function loadNews() { … }
 ```
+
+- Baca `news` di dalam fungsi/komponen, jangan di level atas modul (saat itu masih kosong).
 
 - Sorting, pencarian by slug, dan "ambil N terbaru" ada di `features/news/lib/getNews.js`, bukan di komponen.
 - Slug tidak berubah setelah dipublikasikan (agar link lama tidak rusak). CMS menolak perubahan

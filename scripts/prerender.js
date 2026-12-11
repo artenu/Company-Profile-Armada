@@ -43,5 +43,9 @@ for (const url of paths) {
 // A static host can serve this for unknown URLs (it renders the not-found page).
 await writeFile(join(distDir, '404.html'), fillTemplate(await render('/404')))
 
+// The articles for the browser: src/content/news/index.js fetches this file on every visit.
+const articles = await readFile(join(root, 'src/content/news/articles.json'), 'utf8')
+await writeFile(join(distDir, 'news-data.json'), JSON.stringify(JSON.parse(articles)))
+
 await rm(serverDir, { recursive: true, force: true })
 console.log(`Prerendered ${paths.length} pages + 404.html`)

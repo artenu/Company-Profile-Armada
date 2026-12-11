@@ -40,9 +40,9 @@ then runs lint, the format check and the build on every push and pull request. A
 also uploads `dist/` to the cPanel hosting over FTPS (only changed files). The CMS's **Publish to
 website** button (`repository_dispatch`, type `cms-publish`) and the nightly take-down run use a
 faster single job, `publish`: download the articles, build, upload, without lint and the format
-check (the code on `main` passed them on its push). The articles are bundled into
-`assets/news-data.js`, whose name never changes (`vite.config.js`), so an article change uploads
-that file and the pages showing articles rather than the whole site.
+check (the code on `main` passed them on its push). The browser reads the articles from
+`news-data.json` (written by `scripts/prerender.js`, fetched by `src/content/news/index.js`), so an
+article change uploads that file and the pages showing articles rather than the whole site.
 
 One-time setup in GitHub → **Settings → Secrets and variables → Actions**:
 

@@ -3,7 +3,7 @@ import { renderToString } from 'react-dom/server'
 import { createStaticHandler, createStaticRouter, StaticRouterProvider } from 'react-router'
 import { routes } from '@/app/router'
 import { content } from '@/content'
-import { news } from '@/content/news'
+import { loadNews, news } from '@/content/news'
 import { DEFAULT_LOCALE, getLocaleFromPath, LOCALES, localizePath } from '@/lib/i18n'
 
 // Server entry used only by scripts/prerender.js at build time (PROJECT_CONTEXT §10: SPA +
@@ -19,6 +19,8 @@ const STATIC_PAGES = [
   '/contact',
   '/careers',
 ]
+
+await loadNews()
 
 // Every URL to write as a static HTML file, in both languages.
 export function getPrerenderPaths() {
