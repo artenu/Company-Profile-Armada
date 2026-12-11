@@ -6,7 +6,7 @@
 #   Insights articles whose take-down date has come (the CMS stops listing them from 00:00 WIB).
 #   Both run "publish", the fast path: one job that downloads the articles, builds and uploads.
 #   It skips lint and format:check, which the same code on main already passed on its push.
-# Only changed files are uploaded. The articles are in assets/news-data.js (vite.config.js), so an
+# Only changed files are uploaded. The articles are in news-data.json (scripts/prerender.js), so an
 # article change uploads that file and the pages that show articles, not the whole site.
 #
 # One-time setup in GitHub → Settings → Secrets and variables → Actions:

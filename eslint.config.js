@@ -31,7 +31,7 @@ function allowTo(...types) {
 const FEATURE_PUBLIC_API = { to: { element: { type: 'feature', fileInternalPath: 'index.js' } } }
 
 const DEPENDENCY_POLICIES = [
-  { from: { file: { categories: 'entry' } }, allow: allowTo('app', 'styles') },
+  { from: { file: { categories: 'entry' } }, allow: allowTo('app', 'content', 'styles') },
   { from: { file: { categories: 'server-entry' } }, allow: allowTo('app', 'content', 'lib') },
   { from: { element: { type: 'app' } }, allow: allowTo('pages', 'layout', 'hooks', 'lib') },
   {

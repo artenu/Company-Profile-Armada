@@ -27,9 +27,9 @@ ErrorDocument 404 /404.html
   <Files "favicon.png">
     Header set Cache-Control "public, max-age=86400"
   </Files>
-  # The Insights articles keep this name when they change (vite.config.js): always re-check it,
-  # like the pages, so a page and its articles never come from two different builds.
-  <Files "news-data.js">
+  # The Insights articles keep this name when they change: always re-check it, like the pages.
+  # (The site asks for that itself too, see src/content/news/index.js.)
+  <Files "news-data.json">
     Header set Cache-Control "no-cache"
   </Files>
   # Pages must be re-checked so visitors see updates right away.
