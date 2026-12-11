@@ -14,6 +14,8 @@ export function Seo({ page, title, description, image, noIndex = false }) {
   const pageSeo = page ? content[locale].seo[page] : {}
   const fullTitle = buildTitle(title ?? pageSeo.title)
   const metaDescription = description ?? pageSeo.description
+  // Link previews (WhatsApp, Facebook, LinkedIn) need a full URL, e.g. for /news-images/… covers.
+  const imageUrl = image?.startsWith('/') ? `${company.siteUrl}${image}` : image
 
   useEffect(() => {
     document.documentElement.lang = locale
@@ -27,7 +29,7 @@ export function Seo({ page, title, description, image, noIndex = false }) {
       <meta property="og:description" content={metaDescription} />
       <meta property="og:type" content="website" />
       <meta property="og:locale" content={locale} />
-      {image && <meta property="og:image" content={image} />}
+      {imageUrl && <meta property="og:image" content={imageUrl} />}
       {noIndex && <meta name="robots" content="noindex" />}
     </>
   )

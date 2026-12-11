@@ -28,7 +28,7 @@ export function FeaturedArticle({ article, href, labels }) {
           )}
         />
       </div>
-      <div className="flex flex-col p-6 md:p-10">
+      <div className="flex flex-col gap-5 p-6 md:p-10">
         <p className="flex flex-wrap items-center gap-2 text-xs font-bold">
           <span className="rounded-full bg-brand-dark px-3 py-1 text-surface">
             {labels.featuredLabel}

@@ -10,6 +10,8 @@ const CMS_URL = import.meta.env.CMS_API_URL?.trim().replace(/\/+$/, '')
 
 export const company = {
   name: 'PT Armada Logistik Indonesia',
+  // The live website: makes site paths absolute where other sites read them (og:image).
+  siteUrl: 'https://armada.co.id',
   // Office addresses, in display order. Each one is a list of lines, shown exactly as written.
   addresses: [
     {
