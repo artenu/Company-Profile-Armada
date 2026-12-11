@@ -16,7 +16,7 @@ export function Footer() {
   const { footer, navigation, services } = content[locale]
   const year = new Date().getFullYear()
 
-  // Same pages as the header menu, plus submenu pages marked `inFooter` (Careers) and the
+  // Same pages as the header menu, plus submenu pages marked `inFooter` (Credentials) and the
   // Contact page (a button in the header).
   const menuLinks = [
     ...navigation.main,

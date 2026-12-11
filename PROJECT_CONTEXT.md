@@ -46,15 +46,15 @@ dikosongkan dan muncul modal konfirmasi (`components/SentDialog.jsx`, `<dialog>`
 nama dan email pengirim); gagal → isi formulir tetap ada dan muncul email serta
 telepon sebagai jalur lain. Tidak ada library tambahan (pakai `fetch`).
 
-Urutan menu navbar: Home · About Us · Services · Network · Insights · Credentials (menu
+Urutan menu navbar: Home · About Us · Services · Network · Insights · Careers (menu
 "Insights" mengarah ke route `/news`). **About Us** punya submenu ke section di `/about`: Our Story
 (`#our-story`), Milestones (`#milestones`), Leadership (`#leadership`), Holding Structure
-(`#holding-structure`), dan **Careers** (`/careers`, halaman tersendiri; `About Us` ikut tersorot saat
-di /careers). **Services** punya submenu ke ketujuh halaman `/services/:slug`; daftarnya
+(`#holding-structure`), dan **Credentials** (`/credential`, halaman tersendiri; `About Us` ikut tersorot saat
+di /credential). **Services** punya submenu ke ketujuh halaman `/services/:slug`; daftarnya
 diambil otomatis dari `content/<locale>/services.js` (nama dan urutan sama). Di desktop berupa
 dropdown (`NavDropdown`), di menu mobile berupa daftar menjorok. Id section About ada di
 `features/about/sectionIds.js` dan menjadi bagian URL publik. Menu footer = item utama navbar +
-submenu yang diberi `inFooter: true` (Careers) + Contact. Di kanan navbar: pilihan bahasa
+submenu yang diberi `inFooter: true` (Credentials) + Contact. Di kanan navbar: pilihan bahasa
 (ID · EN), tombol **Contact Us** (ke `/contact`), dan tombol **Login** yang membuka halaman admin
 CMS (`<CMS_API_URL>/login`). URL-nya dibentuk saat build dari `CMS_API_URL` (`.env.local`, atau
 variable GitHub di CI; diteruskan ke bundle lewat `envPrefix` di `vite.config.js`); tanpa nilai itu

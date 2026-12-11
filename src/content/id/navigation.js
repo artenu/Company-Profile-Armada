@@ -14,7 +14,7 @@ export const navigation = {
         { id: 'leadership', label: 'Kepemimpinan', path: '/about#leadership' },
         { id: 'holding', label: 'Struktur Holding', path: '/about#holding-structure' },
         // Halaman tersendiri, bukan section di /about. `inFooter`: juga ada di menu footer.
-        { id: 'careers', label: 'Karier', path: '/careers', inFooter: true },
+        { id: 'credentials', label: 'Kredensial', path: '/credential', inFooter: true },
       ],
     },
     {
@@ -30,7 +30,7 @@ export const navigation = {
     },
     { id: 'network', label: 'Jaringan', path: '/network' },
     { id: 'news', label: 'Insights', path: '/news' },
-    { id: 'credentials', label: 'Kredensial', path: '/credential' },
+    { id: 'careers', label: 'Karier', path: '/careers' },
   ],
   actions: {
     contact: 'Hubungi Kami',

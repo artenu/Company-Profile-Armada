@@ -14,7 +14,7 @@ export const navigation = {
         { id: 'leadership', label: 'Leadership', path: '/about#leadership' },
         { id: 'holding', label: 'Holding Structure', path: '/about#holding-structure' },
         // A page of its own, not a section of /about. `inFooter`: also listed in the footer menu.
-        { id: 'careers', label: 'Careers', path: '/careers', inFooter: true },
+        { id: 'credentials', label: 'Credentials', path: '/credential', inFooter: true },
       ],
     },
     {
@@ -30,7 +30,7 @@ export const navigation = {
     },
     { id: 'network', label: 'Network', path: '/network' },
     { id: 'news', label: 'Insights', path: '/news' },
-    { id: 'credentials', label: 'Credentials', path: '/credential' },
+    { id: 'careers', label: 'Careers', path: '/careers' },
   ],
   actions: {
     contact: 'Contact Us',
