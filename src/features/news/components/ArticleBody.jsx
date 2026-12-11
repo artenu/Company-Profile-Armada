@@ -45,9 +45,16 @@ export function ArticleBody({ blocks }) {
 
         return (
           <ul key={index} className="list-disc space-y-3 pl-6 marker:text-brand">
-            {block.list.map((point) => (
-              <li key={point.lead}>
-                <strong className="font-semibold text-ink">{withEmphasis(point.lead)}</strong>{' '}
+            {/* A point's bold start ("Shipping Agency:") is optional in the CMS. */}
+            {block.list.map((point, pointIndex) => (
+              <li key={pointIndex}>
+                {point.lead && (
+                  <>
+                    <strong className="font-semibold text-ink">
+                      {withEmphasis(point.lead)}
+                    </strong>{' '}
+                  </>
+                )}
                 {withEmphasis(point.text)}
               </li>
             ))}

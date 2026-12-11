@@ -18,8 +18,9 @@ ErrorDocument 404 /404.html
 </IfModule>
 
 <IfModule mod_headers.c>
-  # Files in /assets have a content hash in their name, so they can be cached for a year.
-  <FilesMatch "\.(js|css|jpg|jpeg|png|svg|woff2?)$">
+  # Files in /assets have a content hash in their name, and the Insights covers in /news-images a
+  # random name per upload (CMS), so they can be cached for a year.
+  <FilesMatch "\.(js|css|jpg|jpeg|png|webp|svg|woff2?)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
   # The favicon keeps the same name when it is replaced, so it must not be cached for a year.
