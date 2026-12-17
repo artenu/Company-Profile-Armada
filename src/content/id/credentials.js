@@ -45,9 +45,13 @@ export const credentials = {
     },
   },
   documents: {
+    goToSlide: 'Ke dokumen',
+    previousSlide: 'Dokumen sebelumnya',
+    nextSlide: 'Dokumen berikutnya',
     names: {
       'kta-apbmi-gsn': 'Kartu Tanda Anggota APBMI',
       'kta-apbmi-gsb': 'Kartu Tanda Anggota APBMI',
+      'kta-apbmi-nauli': 'Kartu Tanda Anggota APBMI',
       'isaa-asn': 'Sertifikat keanggotaan ISAA',
       'kta-aptrindo-aln': 'Kartu Tanda Anggota APTRINDO',
     },

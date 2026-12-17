@@ -5,9 +5,8 @@ import { AssociationCard } from './components/AssociationCard'
 
 const HEADING_ID = 'association-memberships-heading'
 
-// Each card is as many columns wide as it has documents, so every document thumbnail gets the
-// same width and all of them are visible at once, without tabs or a carousel.
-const CARD_SPAN = { 1: '', 2: 'md:col-span-2', 3: 'md:col-span-2 lg:col-span-3' }
+// A card with several documents is two columns wide, so every thumbnail gets about the same width
+// and the three associations fit in one row. Beyond two documents the card shows a carousel.
 
 export function AssociationMembershipsSection() {
   const locale = useLocale()
@@ -32,7 +31,7 @@ export function AssociationMembershipsSection() {
                 labels={labels}
                 documentLabels={documents}
                 viewer={viewer}
-                className={CARD_SPAN[Math.min(associationDocuments.length, 3)]}
+                className={associationDocuments.length > 1 ? 'md:col-span-2' : undefined}
               />
             )
           })}
