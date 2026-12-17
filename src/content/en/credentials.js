@@ -45,9 +45,13 @@ export const credentials = {
     },
   },
   documents: {
+    goToSlide: 'Go to document',
+    previousSlide: 'Previous document',
+    nextSlide: 'Next document',
     names: {
       'kta-apbmi-gsn': 'APBMI membership card',
       'kta-apbmi-gsb': 'APBMI membership card',
+      'kta-apbmi-nauli': 'APBMI membership card',
       'isaa-asn': 'ISAA certificate of membership',
       'kta-aptrindo-aln': 'APTRINDO membership card',
     },

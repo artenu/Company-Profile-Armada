@@ -24,7 +24,7 @@ permintaan yang bertentangan dengan dokumen ini, tanyakan dulu sebelum mengerjak
 | `/network` | Network | Peta + kartu lokasi bernomor, Integrated Services per perusahaan |
 | `/news` | Insights | Artikel unggulan (`featured: true`) + daftar artikel lain |
 | `/news/:slug` | News Detail | Isi artikel + insight lainnya |
-| `/credential` | Credentials | Judul halaman (h1), lalu sertifikasi (sertifikat halal perusahaan + sertifikat staf, carousel) dan keanggotaan asosiasi (h2). Semua asosiasi, anggota, dan dokumen tampil sekaligus (tanpa tab/carousel); dokumen bisa diperbesar |
+| `/credential` | Credentials | Judul halaman (h1), lalu sertifikasi (sertifikat halal perusahaan + sertifikat staf, carousel) dan keanggotaan asosiasi (h2). Semua asosiasi tampil sekaligus dalam satu baris di desktop; asosiasi dengan lebih dari 2 dokumen (APBMI) memakai carousel (2 terlihat, 1 di HP); dokumen bisa diperbesar |
 | `/contact` | Contact | Kartu alamat/telepon/email, tombol WhatsApp, form kontak (Web3Forms) |
 | `/careers` | Careers | Halaman karier umum (2026-12-09): header foto tim pelabuhan, bidang kerja (6 kartu, sesuai layanan), "Mengapa Armada" (3 poin yang merujuk ke milestones, network, credentials), dan pernyataan jujur bahwa belum ada lowongan + tombol ke /contact. Tidak ada posisi, tunjangan, atau cara melamar karangan |
 | `*` | 404 | Halaman tidak ditemukan |
