@@ -2,9 +2,9 @@ import { StrictMode } from 'react'
 import { renderToString } from 'react-dom/server'
 import { createStaticHandler, createStaticRouter, StaticRouterProvider } from 'react-router'
 import { routes } from '@/app/router'
-import { content } from '@/content'
+import { company, content } from '@/content'
 import { loadNews, news } from '@/content/news'
-import { DEFAULT_LOCALE, getLocaleFromPath, LOCALES, localizePath } from '@/lib/i18n'
+import { DEFAULT_LOCALE, getLocaleFromPath, LOCALES, localizePath, stripLocale } from '@/lib/i18n'
 
 // Server entry used only by scripts/prerender.js at build time (PROJECT_CONTEXT §10: SPA +
 // prerender). It is never shipped to the browser.
@@ -21,6 +21,10 @@ const STATIC_PAGES = [
 ]
 
 await loadNews()
+
+// For sitemap.xml (scripts/prerender.js): the site's address and how URLs map between languages.
+export const SITE_URL = company.siteUrl
+export { DEFAULT_LOCALE, LOCALES, localizePath, stripLocale }
 
 // Every URL to write as a static HTML file, in both languages.
 export function getPrerenderPaths() {
