@@ -34,19 +34,28 @@ export function HeroSlideshow({ slides, labels }) {
         {slides.map((slide, index) => {
           const isActive = index === activeIndex
           return (
-            <img
-              key={slide.id}
-              src={slide.src}
-              width={slide.width}
-              height={slide.height}
-              alt=""
-              fetchPriority={index === 0 ? 'high' : 'low'}
-              decoding="async"
-              className={cn(
-                'absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out motion-reduce:transition-none',
-                isActive && 'animate-hero-zoom opacity-100 motion-reduce:animate-none',
+            <picture key={slide.id}>
+              {slide.mobile && (
+                <source
+                  media="(max-width: 767px)"
+                  srcSet={slide.mobile.src}
+                  width={slide.mobile.width}
+                  height={slide.mobile.height}
+                />
               )}
-            />
+              <img
+                src={slide.src}
+                width={slide.width}
+                height={slide.height}
+                alt=""
+                fetchPriority={index === 0 ? 'high' : 'low'}
+                decoding="async"
+                className={cn(
+                  'absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out motion-reduce:transition-none',
+                  isActive && 'animate-hero-zoom opacity-100 motion-reduce:animate-none',
+                )}
+              />
+            </picture>
           )
         })}
       </div>

@@ -11,6 +11,11 @@ import warehousing from '@/assets/images/services/warehousing-2.jpg'
 import networkMapImage from '@/assets/images/network/network-map-updated.png'
 import contactBandPhoto from '@/assets/images/services/land-transportation-1.jpg'
 import contactBannerImage from '@/assets/images/contact/contact-banner.jpg'
+import armadaTruckMobile from '@/assets/images/home/armada-truck-mobile.jpg'
+import portTeamMobile from '@/assets/images/home/hero-port-team-mobile.jpg'
+import tongkangMobile from '@/assets/images/home/tongkang-mobile.jpg'
+import tugBoatMobile from '@/assets/images/home/tugboat-mobile.jpg'
+import warehouseMobile from '@/assets/images/home/warehousing-mobile.jpg'
 
 // Images that are the same in every language. Alt text lives in content/<locale>/.
 
@@ -21,11 +26,41 @@ import contactBannerImage from '@/assets/images/contact/contact-banner.jpg'
 // photos as the Services pages (see serviceMedia.js).
 // The truck opens the slideshow and the stevedoring grab replaced the ship photo (2026-11-18).
 export const heroSlides = [
-  { id: 'truck', src: contactBandPhoto, width: 1536, height: 1024 },
-  { id: 'stevedoring', src: stevedoringGrab, width: 1536, height: 1024 },
-  { id: 'warehouse', src: thirdPartyLogistics, width: 1920, height: 1080 },
-  { id: 'coal-barge', src: heroCoalBarge, width: 1672, height: 941 },
-  { id: 'port-team', src: heroPortTeam, width: 1672, height: 941 },
+  {
+    id: 'truck',
+    src: contactBandPhoto,
+    width: 1536,
+    height: 1024,
+    mobile: { src: armadaTruckMobile, width: 900, height: 1600 },
+  },
+  {
+    id: 'stevedoring',
+    src: stevedoringGrab,
+    width: 1536,
+    height: 1024,
+    mobile: { src: tugBoatMobile, width: 900, height: 1600 },
+  },
+  {
+    id: 'warehouse',
+    src: thirdPartyLogistics,
+    width: 1920,
+    height: 1080,
+    mobile: { src: warehouseMobile, width: 900, height: 1600 },
+  },
+  {
+    id: 'coal-barge',
+    src: heroCoalBarge,
+    width: 1672,
+    height: 941,
+    mobile: { src: tongkangMobile, width: 900, height: 1600 },
+  },
+  {
+    id: 'port-team',
+    src: heroPortTeam,
+    width: 1672,
+    height: 941,
+    mobile: { src: portTeamMobile, width: 900, height: 1600 },
+  },
 ]
 
 // Home mosaic, keyed by service slug (content/<locale>/services.js). Same subjects as the Home
