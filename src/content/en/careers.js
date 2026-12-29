@@ -79,5 +79,16 @@ export const careers = {
     body: 'New openings will be announced on this page. In the meantime, follow our social media for news from Armada.',
     contactPrompt: 'Interested in working with us, or have a question?',
     contactCta: 'Contact us',
+    // Used when ASS has published openings.
+    list: {
+      title: 'Current openings',
+      requirements: 'Requirements',
+      closesOn: 'Applications close',
+      sendTo: 'Send your CV to',
+      applyGmail: 'Apply with Gmail',
+      apply: 'Other email app',
+      applySubject: 'Application',
+      types: { permanent: 'Permanent', contract: 'Contract' },
+    },
   },
 }

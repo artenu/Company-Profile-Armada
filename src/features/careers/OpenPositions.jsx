@@ -3,14 +3,38 @@ import { Button, Container, Section } from '@/components/ui'
 import { content } from '@/content'
 import { useLocale } from '@/hooks/useLocale'
 import { localizePath } from '@/lib/i18n'
+import { OpeningCard } from './OpeningCard'
+import { useOpenings } from './useOpenings'
 
 const HEADING_ID = 'open-positions-heading'
 
-// Says plainly that no positions are open (content/<locale>/careers.js → openings), and offers
-// the contact page for questions. Replace with a list once HR publishes openings.
+// Lists the openings HR published in ASS. With none, says plainly that no positions are open
+// (content/<locale>/careers.js → openings) and offers the contact page for questions.
 export function OpenPositions() {
   const locale = useLocale()
-  const { eyebrow, title, body, contactPrompt, contactCta } = content[locale].careers.openings
+  const { eyebrow, title, body, contactPrompt, contactCta, list } = content[locale].careers.openings
+  const openings = useOpenings()
+
+  if (openings.length > 0) {
+    return (
+      <Section aria-labelledby={HEADING_ID}>
+        <Container>
+          <p className="flex items-center gap-3 text-xs font-bold tracking-widest text-brand-dark uppercase">
+            <span aria-hidden="true" className="h-0.5 w-8 bg-brand" />
+            {eyebrow}
+          </p>
+          <h2 id={HEADING_ID} className="mt-3 text-2xl font-semibold md:text-3xl">
+            {list.title}
+          </h2>
+          <ul className="mt-8 grid gap-6 lg:grid-cols-2">
+            {openings.map((opening) => (
+              <OpeningCard key={opening.id} opening={opening} locale={locale} text={list} />
+            ))}
+          </ul>
+        </Container>
+      </Section>
+    )
+  }
 
   return (
     <Section aria-labelledby={HEADING_ID}>

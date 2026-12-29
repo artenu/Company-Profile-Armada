@@ -13,6 +13,7 @@
 #   Variables: CMS_API_URL    where the CMS runs, e.g. https://cms.armada.co.id (the Insights
 #                             articles are downloaded from it before every build, and the
 #                             navbar's Login button opens its admin page)
+#              VITE_CAREERS_API_URL  where the ASS API runs (job openings); empty = none shown
 #              FTP_SERVER     e.g. ftp.armada.co.id
 #              FTP_USERNAME   the cPanel FTP account, e.g. deploy@armada.co.id
 #              FTP_SERVER_DIR folder of the site on the server, ending in "/" (default: public_html/)
@@ -44,6 +45,7 @@ jobs:
       # Where the CMS runs: news:pull downloads the articles from it, and the build points the
       # navbar's Login button to its admin page.
       CMS_API_URL: ${{ vars.CMS_API_URL }}
+      VITE_CAREERS_API_URL: ${{ vars.VITE_CAREERS_API_URL }}
     steps:
       - uses: actions/checkout@v5
 
@@ -112,6 +114,7 @@ jobs:
       cancel-in-progress: false
     env:
       CMS_API_URL: ${{ vars.CMS_API_URL }}
+      VITE_CAREERS_API_URL: ${{ vars.VITE_CAREERS_API_URL }}
     steps:
       - uses: actions/checkout@v5
 

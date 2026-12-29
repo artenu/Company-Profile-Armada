@@ -79,5 +79,16 @@ export const careers = {
     body: 'Lowongan baru akan diumumkan di halaman ini. Sementara itu, ikuti media sosial kami untuk kabar terbaru dari Armada.',
     contactPrompt: 'Tertarik bekerja bersama kami, atau punya pertanyaan?',
     contactCta: 'Hubungi kami',
+    // Dipakai saat ada lowongan yang tayang dari ASS.
+    list: {
+      title: 'Lowongan yang sedang dibuka',
+      requirements: 'Persyaratan',
+      closesOn: 'Lamaran ditutup',
+      sendTo: 'Kirim CV ke',
+      applyGmail: 'Lamar lewat Gmail',
+      apply: 'Aplikasi email lain',
+      applySubject: 'Lamaran',
+      types: { permanent: 'Karyawan tetap', contract: 'Kontrak' },
+    },
   },
 }
