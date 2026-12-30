@@ -82,6 +82,9 @@ export const careers = {
     // Used when ASS has published openings.
     list: {
       title: 'Current openings',
+      viewDetails: 'View details',
+      hideDetails: 'Hide details',
+      about: 'About the role',
       requirements: 'Requirements',
       closesOn: 'Applications close',
       sendTo: 'Send your CV to',
