@@ -26,7 +26,7 @@ export function OpenPositions() {
           <h2 id={HEADING_ID} className="mt-3 text-2xl font-semibold md:text-3xl">
             {list.title}
           </h2>
-          <ul className="mt-8 grid gap-6 lg:grid-cols-2">
+          <ul className="mt-8 space-y-4">
             {openings.map((opening) => (
               <OpeningCard key={opening.id} opening={opening} locale={locale} text={list} />
             ))}

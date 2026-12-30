@@ -82,6 +82,9 @@ export const careers = {
     // Dipakai saat ada lowongan yang tayang dari ASS.
     list: {
       title: 'Lowongan yang sedang dibuka',
+      viewDetails: 'Lihat detail',
+      hideDetails: 'Tutup detail',
+      about: 'Tentang posisi ini',
       requirements: 'Persyaratan',
       closesOn: 'Lamaran ditutup',
       sendTo: 'Kirim CV ke',
